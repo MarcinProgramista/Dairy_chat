@@ -1,6 +1,7 @@
+import { memo } from "react";
 import styled, { css } from "styled-components";
 
-const ButtonIcon = styled.button`
+const Button = styled.button`
   width: 60px;
   height: 60px;
   border-radius: 20px;
@@ -48,5 +49,8 @@ const ButtonIcon = styled.button`
       height: 70px;
     `}
 `;
+const ButtonIcon = memo(({children, $active, $category,$icon })=>{
+  return <Button $category={$category} $active={$active} $icon ={$icon }>{children}</Button>
 
+})
 export default ButtonIcon;
