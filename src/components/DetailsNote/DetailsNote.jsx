@@ -29,127 +29,52 @@ import ChatFooter from "../ui/Chatbot/ChatFooter/ChatFooter";
 import ChatForm from "../ui/Chatbot/ChatForm/ChatForm";
 
 const DetailsNote = () => {
-  const chatBodyRef = useRef();
-
-  const [note, setNote] = useState([]);
+    const [note, setNote] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   const location = useLocation();
-  const [playerData, setPlayerData] = useState(null);
-  const axiosPrivate = useAxiosPrivate();
   const params = useParams();
-  const note_id = params.id;
-  const [isOpen, setIsOpen] = useState(false);
-  const [chatHistory, setChatHistory] = useState([
-    {
-      hideInChat: true,
-      role: "model",
-      text: "App: Dairy , Created by Czapla Marcin. It is aplication to put your thoughts. Especialy when you want to put note from book or film or other special notes. Keep in mind to check info from CoatchAI..",
-    },
-  ]);
+  const categoryName = getCategoryFromPath(location.pathname);
 
-  useEffect(() => {
-    if (chatBodyRef.current) {
-      chatBodyRef.current.scrollTop = chatBodyRef.current.scrollHeight;
-    }
-  }, [chatHistory]);
   useEffect(() => {
     let isMounted = true;
-
     const controller = new AbortController();
 
-    const getNote = async () => {
+    const fetchNote = async () => {
       try {
+        setLoading(true);
         const response = await axios.get(
-          `${API_CONFIG.ENDPOINTS.NOTES_DETAILS}/${note_id}`,
-          {
-            signal: controller.signal,
-          }
+          `${API_CONFIG.ENDPOINTS.NOTES_DETAILS}/${params.id}`,
+          { signal: controller.signal }
         );
-
-        isMounted && setNote(response.data);
-        setChatHistory((prevHistory) => [
-          ...prevHistory,
-          {
-            hideInChat: true,
-            role: "model",
-            text:
-              "Title: " +
-              response.data.title +
-              ". Content: " +
-              response.data.content +
-              ". Created: " +
-              response.data.created,
-          },
-        ]);
-        if (isMounted && !controller.signal.aborted) {
+        
+        if (isMounted) {
           setNote(response.data);
-          let timeout = 300;
-          setTimeout(() => {
-            setPlayerData(!playerData);
-          }, timeout);
         }
-        controller.abort();
       } catch (err) {
-        if (!controller.signal.aborted && isMounted) {
-          console.error("Failed to fetch companies:", err);
+        if (isMounted && !controller.signal.aborted) {
+          setError("Failed to load note");
+          console.error(err);
+        }
+      } finally {
+        if (isMounted) {
+          setLoading(false);
         }
       }
     };
 
-    getNote();
+    fetchNote();
 
     return () => {
       isMounted = false;
       controller.abort();
     };
-  }, []);
-  if (!playerData) {
-    return <Spinner />;
-  }
-  const generateBotResponse = async (history) => {
-  // Helper function to update chat history
-  const updateHistory = (text, isError = false) => {
-    setChatHistory((prev) => [
-      ...prev.filter((msg) => msg.text !== "Thinking..."),
-      { role: "model", text, isError },
-    ]);
-  };
+  }, [params.id]);
 
-  // Format chat history for API request
-  history = history.map(({ role, text }) => ({ role, parts: [{ text }] }));
+  if (loading) return <Spinner />;
+  if (error) return <div>Error: {error}</div>;
+  if (!note) return <div>Note not found</div>;
 
-  const requestOptions = {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ contents: history }),
-  };
-
-  try {
-    // Build correct API URL
-    const url = `${import.meta.env.VITE_API_BASE}?key=${import.meta.env.VITE_API_KEY}`;
-
-    const response = await fetch(url, requestOptions);
-
-    let data;
-    try {
-      data = await response.json();
-    } catch {
-      throw new Error(`API returned no JSON (status ${response.status})`);
-    }
-
-    if (!response.ok) {
-      throw new Error(data?.error?.message || `Error ${response.status}`);
-    }
-
-    // Clean and update chat history with bot's response
-    const apiResponseText = data.candidates[0].content.parts[0].text
-      .replace(/\*\*(.*?)\*\*/g, "$1")
-      .trim();
-
-    updateHistory(apiResponseText);
-  } catch (error) {
-    updateHistory(error.message, true);
-  }
-};
 
 
   
@@ -204,76 +129,7 @@ const DetailsNote = () => {
           </StyledNotesButton>
         </InnerWrapperNotesDetails>
       </WrapperNotesDetails>
-      <ButtonToggel
-        $category={getCategoryFromPath(location.pathname)}
-        onClick={() => setIsOpen(!isOpen)}
-      >
-        {!isOpen && (
-          <SpanComent
-            $category={getCategoryFromPath(location.pathname)}
-            className="material-symbols-rounded"
-          >
-            mode_comment
-          </SpanComent>
-        )}
-
-        {isOpen && (
-          <SpanClose
-            $category={getCategoryFromPath(location.pathname)}
-            className="material-symbols-rounded"
-          >
-            close
-          </SpanClose>
-        )}
-      </ButtonToggel>
-
-      {/* {isOpen && ( */}
-      <ChatbotPopup
-        $isOpen={isOpen}
-        $category={getCategoryFromPath(location.pathname)}
-      >
-        {/* Chatbot Header */}
-        <ChatHeader>
-          <HeaderInfo>
-            <ChatbotIcon $category={getCategoryFromPath(location.pathname)} />
-            <LogoText $category={getCategoryFromPath(location.pathname)}>
-              Chatbot
-            </LogoText>
-          </HeaderInfo>
-          <ButtonHeader
-            onClick={() => setIsOpen(!isOpen)}
-            className="material-symbols-rounded"
-          >
-            keyboard_arrow_down
-          </ButtonHeader>
-        </ChatHeader>
-        <ChatBody ref={chatBodyRef}>
-          <MessageRow $role={"model"}>
-            <ChatbotIcon $category={getCategoryFromPath(location.pathname)} />
-            <Message $bot>
-              Hey there 👋 <br /> How can I help you today?
-            </Message>
-          </MessageRow>
-          {/* Render the chat history dynamically */}
-          {chatHistory.map((chat, index) => (
-            <ChatMessage
-              key={index}
-              chat={chat}
-              $category={getCategoryFromPath(location.pathname)}
-            />
-          ))}
-        </ChatBody>
-        {/* Chatbot Footer */}
-        <ChatFooter>
-          <ChatForm
-            chatHistory={chatHistory}
-            setChatHistory={setChatHistory}
-            generateBotResponse={generateBotResponse}
-          />
-          <i>Coach AI. can make mistakes. So check recived info</i>
-        </ChatFooter>
-      </ChatbotPopup>
-      {/* )} */}
+     <ChatbotContainer note={note} categoryName={categoryName} />
     </>
   );
 };
