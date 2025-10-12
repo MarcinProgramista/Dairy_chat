@@ -12,7 +12,9 @@ import ChatBody from "../ui/Chatbot/ChatBody/ChatBody";
 import MessageRow from "../ui/Chatbot/MessageRow/MessageRow";
 import ChatFooter from "../ui/Chatbot/ChatFooter/ChatFooter";
 import ChatForm from "../ui/Chatbot/ChatForm/ChatForm";
-// ... inne importy
+import ChatbotPopup from "../ui/Chatbot/ChatbotPopup/ChatbotPopup";
+import Message from "../ui/Chatbot/Message/Message"
+import ChatMessage from "../ui/Chatbot/ChatMessage/ChatMessage"
 
 const ChatbotContainer = ({ note, categoryName }) => {
   const chatBodyRef = useRef();
@@ -166,3 +168,5 @@ const ChatbotContainer = ({ note, categoryName }) => {
     </>
   );
 };
+
+export default ChatbotContainer

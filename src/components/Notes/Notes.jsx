@@ -21,6 +21,7 @@ import StyledAvatar from "../ui/StyledAvatar/StyledAvatar";
 import StyledParagraph from "../ui/StyledParagraph/StyledParagraph";
 import StyledNotesButton from "../ui/StyledNotesButton/StyledNotesButton";
 import NewNoteItem from "../NewNoteItem/NewNoteItem";
+import ErrorMessage from "../ErrorMessage/ErrorMessage";
 
 const Notes = () => {
   const [notes, setNotes] = useState();
@@ -31,6 +32,7 @@ const Notes = () => {
   const location = useLocation();
   const axiosPrivate = useAxiosPrivate();
   const categoryName = getCategoryFromPath(location.pathname);
+  const [errorMsg, setErrorMsg] = useState("asdas");
   //console.log(category_id);
 
   useEffect(() => {
@@ -73,19 +75,20 @@ const Notes = () => {
   function toggle() {
     setButtonShown((buttonShown) => !buttonShown);
   }
+const handleSubmitNote = async (note) => {
+  setErrorMsg(""); // Reset poprzedniego błędu
+  
+  try {
+    const response = await axiosPrivate.post("/api/notes/add", note);
+    setNotes((prevNotes) => [...prevNotes, response.data]);
+    setButtonShown(false);
+    navigate(`/home/notes/${response.data.category_id}/${categoryName}`);
+  } catch (error) {
+    console.error("Error adding note:", error);
+    setErrorMsg(error.response?.data?.message || "Failed to add note. Please try again.");
+  }
+};
 
-  const handleSubmitNote = async (note) => {
-    try {
-      const response = await axiosPrivate.post("/api/notes/add", note);
-      setNotes((prevNotes) => [...prevNotes, response.data]);
-      setButtonShown(false);
-      navigate(`/home/notes/${response.data.category_id}/${categoryName}`);
-    } catch (error) {
-      console.error("Error update  note:", error);
-      setErrMsg("Failed to add note");
-    }
-  };
-  //console.log(notes);
   const handleDeleteClick = async (id) => {
     try {
       await axiosPrivate.delete(`/api/notes/delete/${id}`);
@@ -103,6 +106,7 @@ const Notes = () => {
           </StyledParagraphInfo>
         </h4>
       )}
+      {errorMsg && <ErrorMessage>{errorMsg}</ErrorMessage>}
       <WrapperNoets>
         <NotesList>
           {notes?.length > 0 ? (

@@ -12,21 +12,7 @@ import DateNotesDetails from "../ui/DateNotesDetails/DateNotesDetails";
 import StyledAvatar from "../ui/StyledAvatar/StyledAvatar";
 import StyledCommentNotes from "../ui/StyledCommentNotes/StyledCommentNotes";
 import StyledNotesButton from "../ui/StyledNotesButton/StyledNotesButton";
-import ButtonToggel from "../ui/Chatbot/ButtonToggel/ButtonToggel";
-import SpanComent from "../ui/Chatbot/SpanComent/SpanComent";
-import SpanClose from "../ui/Chatbot/SpanClose/SpanClose";
-import ChatbotPopup from "../ui/Chatbot/ChatbotPopup/ChatbotPopup";
-import ChatHeader from "../ui/Chatbot/ChatHeader/ChatHeader";
-import HeaderInfo from "../ui/Chatbot/HeaderInfo/HeaderInfo";
-import ChatbotIcon from "../ui/Chatbot/ChatbotIcon/ChatbotIcon";
-import LogoText from "../ui/Chatbot/LogoText/LogoText";
-import ButtonHeader from "../ui/Chatbot/ButtonHeader/ButtonHeader";
-import ChatBody from "../ui/Chatbot/ChatBody/ChatBody";
-import MessageRow from "../ui/Chatbot/MessageRow/MessageRow";
-import Message from "../ui/Chatbot/Message/Message";
-import ChatMessage from "../ui/Chatbot/ChatMessage/ChatMessage";
-import ChatFooter from "../ui/Chatbot/ChatFooter/ChatFooter";
-import ChatForm from "../ui/Chatbot/ChatForm/ChatForm";
+import ChatbotContainer from '../ChatbotContainer/ChatbotContainer'
 
 const DetailsNote = () => {
     const [note, setNote] = useState(null);
