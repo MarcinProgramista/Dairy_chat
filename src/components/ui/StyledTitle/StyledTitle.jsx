@@ -1,6 +1,6 @@
 import styled, { css } from "styled-components";
 
-const StyledTitle = styled.h1`
+const Title = styled.h1`
   font-size: 26px;
   font-weight: 600;
   color: hsl(0, 0%, 10%);
@@ -53,4 +53,7 @@ const StyledTitle = styled.h1`
     `}
 `;
 
+const StyledTitle = memo(({ children, $category, $datails }) => {
+  return <Title $category={$category} $datails={$datails}>{children}</Title>;
+});
 export default StyledTitle;

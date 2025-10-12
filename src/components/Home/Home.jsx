@@ -1,4 +1,3 @@
-
 import StyledParagraph from "../ui/StyledParagraph/StyledParagraph";
 import StyledLink from "../ui/StyledLink/StyledLink";
 import Books from "../../assets/books-svgrepo-com.png";
@@ -15,45 +14,48 @@ import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import AuthContext from "../../context/AuthProvider";
 import StyledCategories from "../ui/StyledCategories/StyledCategories";
 import styled from "styled-components";
+import axios from "axios";
 
 const Home = () => {
   const { auth, setAuth } = useContext(AuthContext);
   const navigate = useNavigate();
   const [errMsg, setErrMsg] = useState("");
-  const user_id = parseInt(JSON.parse(auth.id));
-  const [categories, setCategories] = useState();
+
+  // Bezpieczne pobranie user_id
+  const user_id = auth?.id ? parseInt(JSON.parse(auth.id)) : null;
+
+  const [categories, setCategories] = useState([]);
   const axiosPrivate = useAxiosPrivate();
   const location = useLocation();
   const categoryName = getCategoryFromPath(location.pathname);
-  //console.log(categoryName);
-  useEffect(() => {
-    let isMounted = true;
 
+  useEffect(() => {
+    if (!user_id) return; // jeśli brak user_id, nie fetchujemy
+
+    let isMounted = true;
     const controller = new AbortController();
 
-    const getCategires = async () => {
+    const getCategories = async () => {
       try {
         const response = await axiosPrivate.get(
           `/api/categories/user/${user_id}`,
-          {
-            signal: controller.signal,
-          }
+          { signal: controller.signal }
         );
-
-        isMounted && setCategories(response.data);
-        controller.abort();
+        if (isMounted) setCategories(response.data);
       } catch (err) {
-        console.log(err);
+        console.error(err);
         navigate("/login", { state: { from: location }, replace: true });
       }
     };
 
-    getCategires();
+    getCategories();
+
     return () => {
       isMounted = false;
       controller.abort();
     };
   }, [user_id]);
+
   const logout = () => {
     setAuth({});
     axios.delete(`http://localhost:3700/api/auth/logout`, {
@@ -61,6 +63,7 @@ const Home = () => {
     });
     navigate("/");
   };
+
   return (
     <>
       <StyledNavbar>
@@ -68,8 +71,7 @@ const Home = () => {
           <StyledLink $category={categoryName} to="/home">
             {({ isActive }) => (
               <StyledParagraph>
-                <ButtonIcon $icon={HomeIcon} $active={isActive}></ButtonIcon>
-
+                <ButtonIcon $icon={HomeIcon} $active={isActive} />
                 <StyledCategory $category="Home" $active={isActive}>
                   Home
                 </StyledCategory>
@@ -77,14 +79,14 @@ const Home = () => {
             )}
           </StyledLink>
         </StyledParagraph>
+
         {categories?.length ? (
           <StyledCategories>
             {categories.map((category, i) => (
               <StyledParagraph key={i}>
                 <StyledLink
-                  key={i}
-                  style={{ textDecoration: "no ne" }}
                   to={`/home/notes/${category.id}/${category.category}`}
+                  style={{ textDecoration: "none" }}
                 >
                   {({ isActive }) => (
                     <StyledParagraph>
@@ -93,21 +95,21 @@ const Home = () => {
                           $icon={Books}
                           $active={isActive}
                           $category={categoryName}
-                        ></ButtonIcon>
+                        />
                       )}
                       {category.category === "Notes" && (
                         <ButtonIcon
                           $icon={Notes}
                           $active={isActive}
                           $category={categoryName}
-                        ></ButtonIcon>
+                        />
                       )}
                       {category.category === "Films" && (
                         <ButtonIcon
                           $icon={Films}
                           $active={isActive}
                           $category={categoryName}
-                        ></ButtonIcon>
+                        />
                       )}
                       <StyledCategory
                         $category={categoryName}
@@ -122,18 +124,14 @@ const Home = () => {
             ))}
           </StyledCategories>
         ) : (
-          <p>No catgories to display</p>
+          <p>No categories to display</p>
         )}
+
         <StyledParagraph>
           <StyledLink $category={categoryName} onClick={logout}>
             {({ isActive }) => (
               <StyledParagraph>
-                <ButtonIcon
-                  $icon={LogoutIcon}
-                  $active={isActive}
-                  $category={categoryName}
-                ></ButtonIcon>
-
+                <ButtonIcon $icon={LogoutIcon} $active={isActive} />
                 <StyledCategory $category="Logout" $active={isActive}>
                   Log Out
                 </StyledCategory>
@@ -149,14 +147,12 @@ const Home = () => {
 };
 
 export default Home;
+
 const StyledNavbar = styled.div`
   display: flex;
   flex-direction: row;
   align-items: center;
   justify-content: space-between;
-  gap: 2rem /* 32px */;
-  padding-left: 2rem /* 32px */;
-  padding-right: 2rem /* 32px */;
-  padding-top: 1rem /* 16px */;
-  padding-bottom: 1rem /* 16px */;
+  gap: 2rem;
+  padding: 1rem 2rem;
 `;

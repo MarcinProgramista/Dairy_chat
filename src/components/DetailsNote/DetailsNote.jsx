@@ -28,7 +28,7 @@ import ChatMessage from "../ui/Chatbot/ChatMessage/ChatMessage";
 import ChatFooter from "../ui/Chatbot/ChatFooter/ChatFooter";
 import ChatForm from "../ui/Chatbot/ChatForm/ChatForm";
 
-const DetialsNote = () => {
+const DetailsNote = () => {
   const chatBodyRef = useRef();
 
   const [note, setNote] = useState([]);
@@ -105,46 +105,54 @@ const DetialsNote = () => {
   if (!playerData) {
     return <Spinner />;
   }
-
   const generateBotResponse = async (history) => {
-    // Helper function to update chat history
-    const updateHistory = (text, isError = false) => {
-      setChatHistory((prev) => [
-        ...prev.filter((msg) => msg.text != "Thinking..."),
-        { role: "model", text, isError },
-      ]);
-    };
-
-    // Format chat history for API request
-    history = history.map(({ role, text }) => ({ role, parts: [{ text }] }));
-
-    const requestOptions = {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ contents: history }),
-    };
-
-    try {
-      // Make the API call to get the bot's response
-      const response = await fetch(
-        import.meta.env.VITE_API_URL,
-        requestOptions
-      );
-      const data = await response.json();
-      if (!response.ok)
-        throw new Error(data?.error.message || "Something went wrong!");
-
-      // Clean and update chat history with bot's response
-      const apiResponseText = data.candidates[0].content.parts[0].text
-        .replace(/\*\*(.*?)\*\*/g, "$1")
-        .trim();
-      updateHistory(apiResponseText);
-    } catch (error) {
-      // Update chat history with the error message
-      updateHistory(error.message, true);
-    }
+  // Helper function to update chat history
+  const updateHistory = (text, isError = false) => {
+    setChatHistory((prev) => [
+      ...prev.filter((msg) => msg.text !== "Thinking..."),
+      { role: "model", text, isError },
+    ]);
   };
-  //console.log(chatHistory[1].text);
+
+  // Format chat history for API request
+  history = history.map(({ role, text }) => ({ role, parts: [{ text }] }));
+
+  const requestOptions = {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ contents: history }),
+  };
+
+  try {
+    // Build correct API URL
+    const url = `${import.meta.env.VITE_API_BASE}?key=${import.meta.env.VITE_API_KEY}`;
+
+    const response = await fetch(url, requestOptions);
+
+    let data;
+    try {
+      data = await response.json();
+    } catch {
+      throw new Error(`API returned no JSON (status ${response.status})`);
+    }
+
+    if (!response.ok) {
+      throw new Error(data?.error?.message || `Error ${response.status}`);
+    }
+
+    // Clean and update chat history with bot's response
+    const apiResponseText = data.candidates[0].content.parts[0].text
+      .replace(/\*\*(.*?)\*\*/g, "$1")
+      .trim();
+
+    updateHistory(apiResponseText);
+  } catch (error) {
+    updateHistory(error.message, true);
+  }
+};
+
+
+  
 
   return (
     <>
@@ -270,4 +278,4 @@ const DetialsNote = () => {
   );
 };
 
-export default DetialsNote;
+export default DetailsNote;
