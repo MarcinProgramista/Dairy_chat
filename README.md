@@ -124,12 +124,6 @@ npm run dev
 
 ---
 
-## 📸 Screenshots
-
-*Add screenshots here (UI, chatbot, notes)*
-
----
-
 ## 📌 Future Improvements
 
 * Deployment (Vercel + Railway)
