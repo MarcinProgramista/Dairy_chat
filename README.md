@@ -1,12 +1,152 @@
-# React + Vite
+# 🧠 Diary Chat App
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Full-stack web application for managing personal notes with integrated chatbot functionality.
 
-Currently, two official plugins are available:
+---
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## 🚀 Tech Stack
 
-## Expanding the ESLint configuration
+### Backend
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+* Node.js
+* Express
+* PostgreSQL
+* JWT Authentication (Access & Refresh Tokens)
+
+### Frontend
+
+* React (Vite)
+* Styled Components
+* Axios
+
+---
+
+## ✨ Features
+
+* 🔐 Secure authentication (login/register/logout)
+* ♻️ Refresh token mechanism
+* 📝 Create, edit, delete notes
+* 🗂️ Categories per user
+* 🤖 Chatbot interface
+* ⚡ REST API architecture
+* 🧩 Modular backend (controllers, routes, middleware)
+
+---
+
+## 📂 Project Structure
+
+### Backend
+
+* controllers/
+* routes/
+* middleware/
+* utils/
+
+### Frontend
+
+* components/
+* hooks/
+* context/
+* api/
+
+---
+
+## ⚙️ Installation
+
+### 1. Clone repo
+
+```
+git clone https://github.com/MarcinProgramista/your-repo.git
+cd your-repo
+```
+
+### 2. Backend setup
+
+```
+cd backend
+npm install
+```
+
+Create `.env` file:
+
+```
+PG_USER=your_user
+PG_HOST=localhost
+PG_DATABASE=your_db
+PG_PASSWORD=your_password
+PG_PORT=5432
+
+ACCESS_TOKEN_SECRET=your_secret
+REFRESH_TOKEN_SECRET=your_secret
+```
+
+Run backend:
+
+```
+npm start
+```
+
+---
+
+### 3. Frontend setup
+
+```
+cd frontend
+npm install
+npm run dev
+```
+
+---
+
+## 🔗 API Endpoints (examples)
+
+### Auth
+
+* POST /api/auth/login
+* POST /api/auth/register
+* GET /api/auth/refresh
+
+### Notes
+
+* GET /api/notes
+* POST /api/notes
+* PUT /api/notes
+* DELETE /api/notes/:id
+
+---
+
+## 🛡️ Security
+
+* Password hashing with bcrypt
+* JWT stored securely (httpOnly cookies)
+* Refresh token rotation
+* CORS configuration
+
+---
+
+## 📸 Screenshots
+
+*Add screenshots here (UI, chatbot, notes)*
+
+---
+
+## 📌 Future Improvements
+
+* Deployment (Vercel + Railway)
+* AI integration for chatbot
+* Pagination & filtering
+* Unit tests
+
+---
+
+## 👨‍💻 Author
+
+Marcin Czapla
+
+GitHub: [https://github.com/MarcinProgramista](https://github.com/MarcinProgramista)
+
+---
+
+## ⭐ If you like this project
+
+Give it a star on GitHub!
